@@ -12,6 +12,9 @@ from models.student_model import Student  # noqa: F401
 
 app = FastAPI(title="Student Management API")
 
+Base.metadata.create_all(engine)  # table না থাকলে বানায়
+app.include_router(router)
+
 # frontend (index.html) অন্য origin থেকে call করে, তাই CORS লাগে
 app.add_middleware(
     CORSMiddleware,
@@ -21,8 +24,5 @@ app.add_middleware(
 )
 
 FRONTEND_FOLDER = Path(__file__).parent / "frontend"
-app.mount("/", StaticFiles(directory=FRONTEND_FOLDER), name="frontend")
-
-Base.metadata.create_all(engine)  # table না থাকলে বানায়
-app.include_router(router)
+app.mount("/", StaticFiles(directory=FRONTEND_FOLDER, html=True), name="frontend")
 
