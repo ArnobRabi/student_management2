@@ -1,6 +1,9 @@
 """Backend শুরু হয় এখান থেকে: uvicorn main:app --reload"""
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.staticfiles import StaticFiles
 
 from database import Base, engine
 from controllers.student_controller import router
@@ -17,5 +20,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+FRONTEND_FOLDER = Path(__file__).parent / "frontend"
+app.mount("/", StaticFiles(directory=FRONTEND_FOLDER), name="frontend")
+
 Base.metadata.create_all(engine)  # table না থাকলে বানায়
 app.include_router(router)
+
